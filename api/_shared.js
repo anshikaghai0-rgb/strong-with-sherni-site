@@ -34,6 +34,7 @@ export const REFERRAL_DISCOUNT = 50; // rupees off for the friend who joins with
 
 // WhatsApp group for every challenge AND level (each level has its own group).
 export const GROUPS = {
+  'water-sleep-reset': 'https://chat.whatsapp.com/DXHyzy942LnDCta99nCVii',
   'sugar-break': 'https://chat.whatsapp.com/LdOprhlpyJ57FAT1flTFkU',
   '5-am-club': 'https://chat.whatsapp.com/Jyx1nPHTWrMJiqSHPdQ2LN',
   'mindful-eating': 'https://chat.whatsapp.com/DLrZZSG8KvpJvnzrWE03Gg',
