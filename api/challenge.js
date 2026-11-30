@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import { vapidKeys, sendPush } from './_push.js';
 import { FREE_CHALLENGES, GROUPS, baseOf, levelOf, slugFor, MAX_LEVEL, challengeName, refCodeFor, refLink, PAGES, CHALLENGE_PRICES, REFERRAL_DISCOUNT, SB_URL as SBU, SB_KEY as SBK } from './_shared.js';
 import { createMembership } from './verify-payment.js';
-import { checkAdminPassword } from './clients.js';
+import { checkAdminPassword, pushAdmins } from './clients.js';
 
 // Challenge app backend (unlock system). One endpoint, four actions:
 //   login   { email, code }  -> { token }
@@ -169,13 +169,15 @@ async function leaderboard(member) {
 
 async function fullState(member, known) {
   // run both lookups at the same time (faster); after a save we already know the attempts
-  const [attempts, lb] = await Promise.all([
+  const [attempts, lb, feedback] = await Promise.all([
     known || rows(`challenge_attempts?member_id=eq.${member.id}&select=attempt_date,day,sugar_free,task_done,quiz_answer,quiz_correct,learned,craving,points,passed&order=attempt_date.asc`),
-    leaderboard(member)
+    leaderboard(member),
+    rows(`challenge_feedback?member_id=eq.${member.id}&select=day,mood`).catch(() => [])
   ]);
   return {
     member: { name: member.name, email: member.email, challenge: member.challenge, start_date: member.start_date, diet: member.diet || null, access_code: member.access_code },
     attempts,
+    feedback,
     today: todayIST(),
     leaderboard: lb,
     ...progress(member, attempts)
@@ -242,7 +244,9 @@ export default async function handler(req, res) {
         if (!want && sameAsAdmin === null) return res.status(500).json({ error: 'Dashboard password is not set yet. Run the setup SQL in Supabase.' });
         return res.status(401).json({ error: 'Wrong password.' });
       }
+      if (req.body.markDone) await sb(`challenge_feedback?id=eq.${encodeURIComponent(req.body.markDone)}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ handled: true }) }).catch(() => null);
       const all = await rows('challenge_members?select=id,name,email,phone,challenge,start_date,created_at,ref_code,referred_by,payment_id&order=created_at.asc&limit=5000');
+      const fbRows = await rows('challenge_feedback?select=id,created_at,member_id,challenge,day,mood,comment,share_ok,handled&order=created_at.desc&limit=500').catch(() => null);
       const atts = all.length ? await rows('challenge_attempts?passed=eq.true&select=member_id,attempt_date,passed,points&limit=100000') : [];
       const byM = {}; atts.forEach(a => (byM[a.member_id] = byM[a.member_id] || []).push(a));
       const owner = {}; all.forEach(m => { if (m.ref_code && !owner[m.ref_code]) owner[m.ref_code] = m.name; });
@@ -254,7 +258,9 @@ export default async function handler(req, res) {
           amount: payType === 'free' ? 0 : payType === 'ref' ? price - REFERRAL_DISCOUNT : price,
           referredBy: m.referred_by ? { code: m.referred_by, name: owner[m.referred_by] || m.referred_by } : null, created: m.created_at };
       });
-      return res.status(200).json({ members });
+      const byId = {}; all.forEach(m => { byId[m.id] = m; });
+      const feedback = fbRows === null ? null : fbRows.map(f => ({ ...f, name: (byId[f.member_id] || {}).name || '', phone: (byId[f.member_id] || {}).phone || '' }));
+      return res.status(200).json({ members, feedback });
     }
 
     const memberId = verify(req.body.token);
@@ -356,6 +362,24 @@ export default async function handler(req, res) {
       const out = await sendMail(member.email, `Your Strong With Sherni login code: ${member.access_code}`, loginEmailHtml(member));
       if (!out.ok) return res.status(500).json({ error: 'Email could not be sent: ' + out.error });
       return res.status(200).json({ ok: true, sentTo: member.email });
+    }
+
+    if (action === 'feedback') {
+      const b = req.body, today = todayIST();
+      const attempts = await rows(`challenge_attempts?member_id=eq.${member.id}&select=*&order=attempt_date.asc`);
+      const pr = progress(member, attempts, today);
+      const day = Number(b.day), mood = ['loving', 'okay', 'struggling'].includes(b.mood) ? b.mood : null;
+      if (!mood || !Number.isInteger(day) || day < 1 || day > (pr.currentDay || 0)) return res.status(400).json({ error: 'Could not save your check-in.' });
+      const row = { member_id: member.id, challenge: member.challenge, day, mood, comment: String(b.comment || '').trim().slice(0, 600) || null, share_ok: !!b.share_ok && mood !== 'struggling' };
+      const r = await sb('challenge_feedback?on_conflict=member_id,day', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(row) });
+      if (!r.ok) return res.status(500).json({ error: 'Could not save your check-in. Please try again.' });
+      if (mood === 'struggling') {
+        const first = String(member.name || 'A member').split(' ')[0], ch = challengeName(member.challenge);
+        await pushAdmins({ title: '⚠️ Member struggling', body: `${first} (${ch}, day ${day})${row.comment ? ': ' + row.comment.slice(0, 80) : ''}`, url: '/challenge-dashboard.html' }).catch(() => 0);
+        if (process.env.REMINDER_EMAIL) await sendMail(process.env.REMINDER_EMAIL, `Struggling: ${member.name} · ${ch} day ${day}`,
+          `<p><b>${member.name}</b> said they're <b>struggling</b> in ${ch} (day ${day}).</p><p>${row.comment ? 'They wrote: ' + row.comment.replace(/</g, '&lt;') : 'No comment.'}</p><p>Phone: ${member.phone || '-'}<br>Email: ${member.email}</p><p>They can message you from the app. Check in with them soon.</p>`).catch(() => null);
+      }
+      return res.status(200).json(await fullState(member, attempts.map(({ attempt_date, day, sugar_free, task_done, quiz_answer, quiz_correct, learned, craving, points, passed }) => ({ attempt_date, day, sugar_free, task_done, quiz_answer, quiz_correct, learned, craving, points, passed }))));
     }
 
     if (action === 'update') {
