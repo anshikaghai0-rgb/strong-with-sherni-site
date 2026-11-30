@@ -576,10 +576,10 @@ window.SWS_CHALLENGES = {
   }  ,
   'water-sleep-reset': {
     id: 'water-sleep-reset', name: 'Water & Sleep Reset', tagline: 'A free 7-day reset for water and sleep',
-    days: 7, windowDays: 14, free: true, page: 'challenge-water-sleep-reset.html', whatsapp: '',
+    days: 7, windowDays: 14, free: true, page: 'challenge-water-sleep-reset.html', whatsapp: 'https://chat.whatsapp.com/DXHyzy942LnDCta99nCVii',
     points: { sugarFree: 40, task: 25, quizRight: 15, quizWrong: 10, learn: 10, craving: 10, unlock: 70 },
     ui: {
-      short: 'Water & Sleep Reset', icon: '💧', sub: 'Free 7-day reset for water and sleep',
+      short: 'Water & Sleep', icon: '💧', sub: 'Free 7-day reset for water and sleep',
       cardGrad: 'linear-gradient(135deg,#0EA5E9,#6366F1 55%,#7B0237)',
       preSteps: ['Join the WhatsApp group.', 'Keep a 1-litre water bottle where you can see it.', 'Decide a bedtime that gives you 7-8 hours of sleep.', 'Add this app to your home screen.'],
       rulesTitle: '7 days. Better water, better sleep.', rulesSub: 'Two simple habits for 7 days', rulesNo: 'Try to avoid', rulesYes: 'Do this',
