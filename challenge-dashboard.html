@@ -44,6 +44,10 @@ tr:last-child td{border-bottom:0}
 .tag{display:inline-block;border-radius:8px;padding:3px 8px;font-size:12px;font-weight:600;white-space:nowrap}
 .t-paid{background:var(--sky);color:#264A7A}.t-ref{background:var(--pink);color:var(--maroon)}.t-free{background:var(--mint);color:var(--green)}
 .t-l2{background:var(--ink);color:#fff;margin-left:4px;font-size:10.5px;padding:2px 6px}
+.t-love{background:var(--mint);color:var(--green)}.t-ok{background:var(--sand);color:#7A5212}.t-str{background:#FBE3E3;color:#9B1C1C}
+.fbq{max-width:380px;color:var(--ink);line-height:1.45}.fbq em{color:var(--muted);font-style:normal}
+.mini{border:1px solid var(--line);background:#fff;border-radius:10px;padding:5px 10px;font-weight:600;font-size:12px;cursor:pointer;color:var(--ink);text-decoration:none;display:inline-block;margin:2px 4px 2px 0}
+.mini.wa{background:#E7F7EE;border-color:#BFE8CF;color:#166534}
 .st-pre{color:var(--muted)}.st-done{color:var(--green);font-weight:600}.st-exp{color:#A33}
 .prog{display:flex;align-items:center;gap:8px;min-width:130px}.prog i{flex:1;height:6px;border-radius:4px;background:var(--line);overflow:hidden}.prog i u{display:block;height:100%;background:linear-gradient(90deg,var(--maroon),#E0457B)}
 .prog span{font-size:12px;color:var(--muted);white-space:nowrap}
@@ -124,6 +128,8 @@ tr:last-child td{border-bottom:0}
     <button class="tab" data-t="rejoin">Rejoining<span id="n-rejoin"></span></button>
     <button class="tab" data-t="refs">Referrals<span id="n-refs"></span></button>
     <button class="tab" data-t="l2">Ready for next level<span id="n-l2"></span></button>
+    <button class="tab" data-t="lb">Leaderboard</button>
+    <button class="tab" data-t="fb">Check-ins<span id="n-fb"></span></button>
     <button class="tab" data-t="groups">WhatsApp groups</button>
   </nav>
 
@@ -146,6 +152,23 @@ tr:last-child td{border-bottom:0}
   <div id="v-refs" class="hide">
     <p class="help">Who brought friends. Each friend who joins = one free next level for the person who referred them.</p>
     <div class="panel"><table><thead><tr><th>Referred by</th><th>Code</th><th>Friends who joined (₹50 off)</th><th>Free levels</th></tr></thead><tbody id="tb-refs"></tbody></table></div>
+  </div>
+
+  <div id="v-lb" class="hide">
+    <p class="help">Live ranking by points for each challenge, the same order members see in their app. Pick a batch at the top. Use "Copy message" for your 9 PM post in the group.</p>
+    <div id="lb-wrap"></div>
+  </div>
+
+  <div id="v-fb" class="hide">
+    <p class="help">What members said in their app check-ins (days 4, 8, 12, 16 and 20). Struggling members also send you an alert. Reach out to them first.</p>
+    <div class="bar">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="struggling">😟 Struggling (to do)</button>
+      <button class="chip" data-f="okay">😐 Okay</button>
+      <button class="chip" data-f="loving">😊 Loving it</button>
+      <button class="chip" data-f="share">✓ OK to share on stories</button>
+    </div>
+    <div class="panel"><table><thead><tr><th>Name</th><th>Challenge</th><th>How they feel</th><th>What they said</th><th></th></tr></thead><tbody id="tb-fb"></tbody></table></div>
   </div>
 
   <div id="v-groups" class="hide">
@@ -171,7 +194,7 @@ const inr=n=>'₹'+Number(n||0).toLocaleString('en-IN');
 const monthOf=iso=>new Date(iso+'T00:00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'});
 const baseOf=c=>String(c).replace(/-level-\d+$/,''), levelOf=c=>{const m=String(c).match(/-level-(\d+)$/);return m?+m[1]:1;};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800);};
-let ALL=[], S={tab:'members',pay:'all',q:'',batch:'all',ch:'all'};
+let ALL=[], FB=null, S={tab:'members',pay:'all',q:'',batch:'all',ch:'all',fb:'all'};
 
 /* ---------- sample data for the demo ---------- */
 function demoData(){
@@ -205,12 +228,19 @@ function demoData(){
 
 /* ---------- loading ---------- */
 const DEMO = /[?&#]demo/.test(location.search+location.hash) || location.protocol==='blob:' || !/strongwithsherni\.com|localhost/.test(location.host);
+let markId=null;
+function demoFB(){ const t=Date.now(); return [
+  {id:'d1',created_at:new Date(t-3600e3).toISOString(),name:'Priya Sharma',phone:'9876543210',challenge:'5-am-club',day:8,mood:'struggling',comment:'Weekends throw me off completely, I sleep late on Saturdays.',share_ok:false,handled:false},
+  {id:'d2',created_at:new Date(t-7200e3).toISOString(),name:'Neha Rao',phone:'9876500000',challenge:'sugar-break',day:8,mood:'loving',comment:'My 4 PM chai craving is almost gone. Did not think that was possible.',share_ok:true,handled:false},
+  {id:'d3',created_at:new Date(t-9e6).toISOString(),name:'Kavya M',phone:'9811111111',challenge:'sugar-break',day:4,mood:'okay',comment:'',share_ok:false,handled:false},
+  {id:'d4',created_at:new Date(t-2e7).toISOString(),name:'Ritu Jain',phone:'9822222222',challenge:'5-am-club',day:4,mood:'struggling',comment:'Cannot sleep before 11.',share_ok:false,handled:true}
+]; }
 async function load(pw){
-  if (DEMO){ ALL=demoData(); $('demo').classList.remove('hide'); return true; }
-  const r=await fetch('/api/challenge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'dashboard',password:pw})});
+  if (DEMO){ ALL=demoData(); FB=demoFB(); $('demo').classList.remove('hide'); return true; }
+  const r=await fetch('/api/challenge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'dashboard',password:pw,markDone:markId||undefined})});
   const j=await r.json().catch(()=>({}));
   if(!r.ok) throw new Error(j.error||'Could not load.');
-  ALL=j.members; return true;
+  ALL=j.members; FB=j.feedback; return true;
 }
 async function start(pw){
   try{ await load(pw); try{ if(!DEMO) sessionStorage.setItem('sws_dash',pw); }catch(e){} $('login').classList.add('hide'); $('app').classList.remove('hide'); setupFilters(); render(); renderGroups(); }
@@ -225,7 +255,7 @@ function setupFilters(){
   $('f-ch').innerHTML='<option value="all">All challenges</option>'+Object.keys(NAMES).map(k=>`<option value="${k}">${NAMES[k]}</option>`).join('');
   $('f-batch').onchange=e=>{S.batch=e.target.value;render();}; $('f-ch').onchange=e=>{S.ch=e.target.value;render();};
 }
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));['members','rejoin','refs','l2','groups'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==S.tab));});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));['members','rejoin','refs','l2','lb','fb','groups'].forEach(t=>$('v-'+t).classList.toggle('hide',t!==S.tab));});
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{S.pay=b.dataset.p;document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b));render();});
 $('q').oninput=e=>{S.q=e.target.value.toLowerCase();render();};
 
@@ -246,6 +276,7 @@ const inView=m=>(S.batch==='all'||m.start_date===S.batch)&&(S.ch==='all'||baseOf
 
 /* ---------- render ---------- */
 function render(){
+  renderFB(); renderLB();
   const V=ALL.filter(inView);
   const byEmail={}; ALL.forEach(m=>{const k=personKey(m); (byEmail[k]=byEmail[k]||[]).push(m);});
   const rejoiners=Object.values(byEmail).filter(l=>l.length>1 && l.some(inView));
@@ -295,6 +326,42 @@ function render(){
 }
 
 /* ---------- groups ---------- */
+function renderLB(){
+  const batches=[...new Set(ALL.filter(m=>m.status==='active'||m.status==='complete').map(m=>m.start_date))].sort().reverse();
+  const batch = S.batch!=='all' ? S.batch : batches[0];
+  if(!batch){ $('lb-wrap').innerHTML='<div class="panel"><p class="help" style="padding:16px;margin:0">No challenge has started yet. The leaderboard appears on day 1 of a batch.</p></div>'; return; }
+  const V=ALL.filter(m=>m.start_date===batch && (S.ch==='all'||baseOf(m.challenge)===S.ch) && m.status!=='pre');
+  V.forEach(m=>{ if(m.points==null) m.points=(m.daysDone||0)*85; });
+  const by={}; V.forEach(m=>(by[m.challenge]=by[m.challenge]||[]).push(m));
+  const keys=Object.keys(by).sort();
+  if(!keys.length){ $('lb-wrap').innerHTML=`<div class="panel"><p class="help" style="padding:16px;margin:0">Nobody in the ${monthOf(batch)} batch has started yet.</p></div>`; return; }
+  $('lb-wrap').innerHTML = `<p class="help" style="font-weight:600;color:var(--ink)">${monthOf(batch)} batch</p>` + keys.map(c=>{
+    const L=by[c].sort((a,b)=>b.points-a.points||b.daysDone-a.daysDone);
+    const top=L[0], first=String(top.name||'').split(' ')[0], nm=NAMES[baseOf(c)]||c, lv=levelOf(c)>1?' Level '+levelOf(c):'';
+    const msg=`Today's number one in ${nm}${lv}: ${first}, with ${top.points} points! 🏆 Check your own rank in the app. Who's catching up tomorrow?`;
+    return `<div class="panel" style="margin-bottom:14px"><table><thead><tr><th colspan="2">${chLabel(c)}</th><th>Points</th><th>Days done</th></tr></thead><tbody>`+
+      L.map((m,i)=>`<tr><td style="width:48px;font-weight:700">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</td><td>${avatar(m.name)} ${esc(m.name)}</td><td><b>${m.points}</b></td><td>${m.daysDone}/${m.total}</td></tr>`).join('')+
+      `</tbody></table><div style="padding:10px 14px;border-top:1px solid var(--line)"><button class="mini" data-copy="${esc(msg)}">Copy 9 PM message</button></div></div>`;
+  }).join('');
+  $('lb-wrap').querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent='Copied'; }catch(e){ b.textContent='Copy failed'; } });
+}
+function renderFB(){
+  if (FB===null){ $('n-fb').textContent=''; $('tb-fb').innerHTML='<tr><td colspan="5" class="help" style="padding:16px">Check-ins aren\'t switched on yet. Run the check-in setup SQL in Supabase once, then refresh.</td></tr>'; return; }
+  const V=FB.filter(f=>S.ch==='all'||baseOf(f.challenge)===S.ch);
+  const todo=V.filter(f=>f.mood==='struggling'&&!f.handled).length;
+  $('n-fb').textContent=todo?todo+' to do':V.length;
+  const L=V.filter(f=>S.fb==='all'||(S.fb==='share'?f.share_ok:S.fb==='struggling'?(f.mood==='struggling'&&!f.handled):f.mood===S.fb));
+  const MOOD={loving:'<span class="tag t-love">😊 Loving it</span>',okay:'<span class="tag t-ok">😐 Okay</span>',struggling:'<span class="tag t-str">😟 Struggling</span>'};
+  $('tb-fb').innerHTML = L.length ? L.map(f=>{
+    const first=String(f.name||'').split(' ')[0]||'there', wa=waLink(f.phone,`Hi ${first}, this is Anshika from Strong With Sherni. I saw your check-in on Day ${f.day}. How are you doing? Tell me what's been hard and we'll figure it out together.`);
+    const acts = f.mood==='struggling' ? (f.handled?'<span class="st-done">✓ Handled</span>':`${wa?`<a class="mini wa" href="${wa}" target="_blank" rel="noopener">WhatsApp</a>`:''}<button class="mini" data-done="${esc(f.id)}">Mark handled</button>`)
+      : (f.share_ok&&f.comment?`<button class="mini" data-copy="${esc(f.comment)}">Copy quote</button>`:'');
+    return `<tr><td>${avatar(f.name)} ${esc(f.name)}</td><td>${chLabel(f.challenge)}<br><small class="help">Day ${f.day} · ${new Date(f.created_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</small></td><td>${MOOD[f.mood]||''}${f.share_ok?'<br><small class="st-done">✓ OK to share</small>':''}</td><td class="fbq">${f.comment?esc(f.comment):'<em>No comment</em>'}</td><td>${acts}</td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="help" style="padding:16px">Nothing here yet.</td></tr>';
+  $('tb-fb').querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{ b.disabled=true; if(DEMO){ const f=FB.find(x=>x.id===b.dataset.done); if(f) f.handled=true; renderFB(); return; } markId=b.dataset.done; try{ await load(sessionStorage.getItem('sws_dash')||''); }catch(e){} markId=null; render(); });
+  $('tb-fb').querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{ try{ await navigator.clipboard.writeText(b.dataset.copy); b.textContent='Copied'; }catch(e){ b.textContent='Copy failed'; } });
+}
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.fb=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderFB();});
 function renderGroups(){
   $('tb-groups').innerHTML=Object.keys(GROUPS).map(b=>`<tr><td><b>${NAMES[b]}</b></td>${GROUPS[b].map((g,i)=>{const n=ALL.filter(m=>baseOf(m.challenge)===b&&levelOf(m.challenge)===i+1&&(m.status==='pre'||m.status==='active')).length; return `<td data-l="Level ${i+1}"><a class="wa" href="https://chat.whatsapp.com/${g}" target="_blank" rel="noopener">Open group</a> <span class="muted" style="font-size:12px">${n} in it now</span></td>`;}).join('')}</tr>`).join('');
 }
