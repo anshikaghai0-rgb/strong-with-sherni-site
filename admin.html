@@ -262,6 +262,18 @@
   function portalMsg(c){
     return `Hi ${firstName(c.name)}, this is Anshika from Coach Vanshika's team at Strong With Sherni.\n\nWe've created a personal progress page just for you. You can see your days left, your current phase, the milestones you've unlocked, and track your own measurements (only you can see them).\n\nYour page: ${c.portal}\n\nYou'll also find your referral code there: ${c.ref_code||"-"}. Every friend who joins with it adds 10 extra days to your plan.\n\nNo login needed. Just tap the link and save it to check in anytime.`;
   }
+  // Ready-made referral message: sent to the client, who just forwards the part under the line to a friend
+  function refMsg(c){
+    const code = c.ref_code || "";
+    const link = "https://www.strongwithsherni.com/individual-coaching.html?ref=" + encodeURIComponent(code);
+    return `Hi ${firstName(c.name)}! Here's your Strong With Sherni referral code: ${code}\n\nJust forward the message below to your friend. When they join with your code, you get 10 extra days on your plan.\n\n----------\n\nHey! I've been training with Coach Vanshika at Strong With Sherni and it's been really good for me. If you've been wanting to get healthier, message her and use my code ${code} when you join: ${link}`;
+  }
+  function refWa(c){
+    let d = String(c.phone||"").replace(/\D/g,"");
+    if(d.length===10) d = "91"+d;
+    return d.length>=11 ? "https://wa.me/"+d+"?text="+encodeURIComponent(refMsg(c)) : "";
+  }
+  async function copyRefMsg(id){ const c=byId(id); if(!c.ref_code){ toast("This client has no code yet"); return; } try{ await navigator.clipboard.writeText(refMsg(c)); toast("Referral message copied"); }catch(e){ prompt("Copy the message:", refMsg(c)); } }
   async function copyPortal(id){ const c=byId(id); try{ await navigator.clipboard.writeText(c.portal); toast("Portal link copied"); }catch(e){ prompt("Copy the link:", c.portal); } }
   let editingId = null;
 
@@ -570,6 +582,8 @@
                 ${refBy ? `<span>Referred by <b>${refBy.name}</b></span>` : ""}
                 ${friends.length ? `<span>· Brought <b>${friends.length}</b> friend${friends.length>1?"s":""} (${friends.map(f=>firstName(f.name)).join(", ")})</span>` : ""}
                 ${c.renewal_status==="renewed" ? `<span class="badge" style="background:#EAF3DE;color:#3B6D11;">Renewed</span>` : c.renewal_status==="not_renewed" ? `<span class="badge" style="background:#F3F4F6;color:#6B7280;">Not renewing</span>` : ""}
+                ${c.ref_code && refWa(c) ? `<a class="btn-portal" href="${refWa(c)}" target="_blank" style="background:#7B0237;color:#fff;">🎁 Send code on WhatsApp</a>` : ""}
+                ${c.ref_code ? `<button class="btn-portal" onclick="copyRefMsg('${c.id}')">📋 Copy code message</button>` : ""}
                 <button class="btn-portal" onclick="copyPortal('${c.id}')">🔗 Copy portal link</button>
                 <a class="btn-portal" href="${c.portal}" target="_blank">👁 View portal</a>
               </div>
