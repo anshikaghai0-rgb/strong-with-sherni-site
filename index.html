@@ -359,6 +359,12 @@
   .tier-row{ display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 12px; margin-top:6px; border:1px solid var(--line); border-radius:10px; background:var(--white); font-size:13.5px; color:var(--ink); transition:border-color .2s ease, background .2s ease; }
   .tier-row b{ color:var(--maroon); white-space:nowrap; }
   .tier-row:hover{ border-color:var(--maroon); background:rgba(123,2,55,0.05); }
+  .plan-card h3 a:hover{ color:var(--maroon); }
+  .plan-links{ display:flex; gap:14px; flex-wrap:wrap; margin:-6px 0 16px; font-size:13.5px; font-weight:600; }
+  .plan-links a{ color:var(--teal); border-bottom:1.5px solid var(--coral); }
+  .how-link{ display:block; transition:transform .25s ease, box-shadow .25s ease; }
+  .how-link:hover{ transform:translateY(-4px); box-shadow:0 14px 30px rgba(45,50,44,0.12); }
+  .how-cta{ display:inline-block; margin-top:12px; font-size:13px; font-weight:700; color:var(--maroon); }
   /* new sections */
   .how-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; max-width:1180px; margin:0 auto; }
   .how-step{ background:var(--cream); border:1px solid var(--line); border-radius:16px; padding:26px 20px; }
@@ -404,6 +410,7 @@
     <a href="#services">Services</a>
     <a href="#how">How It Works</a>
     <a href="#about">About</a>
+    <a href="coaching-style.html">My Coaching Style</a>
     <a href="#transformations">Transformations</a>
     <div class="nav-dropdown">
       <span>Programs ▾</span>
@@ -435,7 +442,7 @@
     <h1 style="margin-top:14px;">Your coach checks in twice a day. Not twice a month.</h1>
     <p>Personalised nutrition, training and habit coaching for fat loss, PCOS, thyroid, postpartum, muscle gain and more, built around the food you already eat at home. Online worldwide, and in person in Bengaluru.</p>
     <a href="https://wa.me/919036147675?text=Hi!%20I%27d%20like%20to%20book%20a%20consultation." class="btn-teal" target="_blank" rel="noopener">Book a ₹500 Consultation</a>
-    <span style="margin-top:12px; font-size:13px; opacity:0.85;">Redeemed against your program when you sign up.</span>
+    <a href="https://wa.me/919036147675?text=Hi!%20I%27d%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener" style="margin-top:12px; font-size:13px; opacity:0.85; text-decoration:underline;">Redeemed against your program when you sign up.</a>
   </div>
 </section>
 
@@ -453,32 +460,7 @@
   <a href="#how" class="btn-solid">See How It Works</a>
 </div>
 
- <div class="wellness-strip reveal" id="services">
-  <h2>Work toward true wellness</h2>
-  <p>Together we'll build strength, healthy habits, and results that last a lifetime.</p>
-  <div class="link-row">
-    <a href="individual-coaching.html" class="link-tile">
-      <div class="link-photo"><img src="images/wellness-individual.jpg" alt="Individual Coaching"></div>
-      <span class="link-item">Individual Coaching</span>
-    </a>
-    <a href="buddy-program.html" class="link-tile">
-      <div class="link-photo"><img src=" images/wellness-buddy.jpg" alt="Buddy Coaching"></div>
-      <span class="link-item">Buddy Coaching</span>
-    </a>
-    <a href="rewire-challenge.html" class="link-tile">
-  <div class="link-photo"><img src="images/wellness-rewire.jpg" alt="Rewire Challenge"></div>
-  <span class="link-item">Rewire Challenge</span>
-</a>
-    <a href="pcos-coaching.html" class="link-tile">
-      <div class="link-photo"><img src="images/wellness-pcos.jpg" alt="PCOS Coaching"></div>
-      <span class="link-item">PCOS Coaching</span>
-    </a>
-    <a href="fertility.html" class="link-tile">
-      <div class="link-photo"><img src="images/philosophy-photo.jpg" alt="Fertility and conceiving coaching"></div>
-      <span class="link-item">Fertility &amp; Conceiving</span>
-    </a>
-  </div>
-</div>
+
 
 
 <section class="where reveal" id="online-and-bengaluru">
@@ -509,7 +491,7 @@
     <p>Six clear steps, so you know exactly what happens after you reach out.</p>
   </div>
   <div class="how-grid">
-    <div class="how-step"><div class="how-num">1</div><h3>Book with ₹500</h3><p>Pay ₹500 to book your consultation. It is redeemed against your program when you sign up.</p></div>
+    <a class="how-step how-link" href="https://wa.me/919036147675?text=Hi!%20I%27d%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener"><div class="how-num">1</div><h3>Book with ₹500</h3><p>Pay ₹500 to book your consultation. It is redeemed against your program when you sign up.</p><span class="how-cta">Book now →</span></a>
     <div class="how-step"><div class="how-num">2</div><h3>Call with Coach Vanshika</h3><p>She learns about your problems, height, weight, health, lifestyle and exactly what you're looking for.</p></div>
     <div class="how-step"><div class="how-num">3</div><h3>Sign up, get your plan</h3><p>Once you join, you get your plan, built around your routine and the food you already eat.</p></div>
     <div class="how-step highlight"><div class="how-num">4</div><h3>Daily check-ins</h3><p>Two personal WhatsApp check-ins a day, from Vanshika herself.</p></div>
@@ -577,7 +559,7 @@
   </div>
 </section>
 
-<section class="reveal" style="background:var(--cream);">
+<section class="reveal" id="services" style="background:var(--cream);">
   <div class="section-head">
     <span class="eyebrow">The Programs</span>
     <h2>Select Your Plan</h2>
@@ -585,11 +567,11 @@
   </div>
   <div class="plans-grid">
     <div class="plan-card featured">
-      <div class="plan-photo"><img src="images/wellness-individual.jpg" alt="Individual coaching"></div>
+      <a href="individual-coaching.html" class="plan-photo" style="display:block;"><img src="images/wellness-individual.jpg" alt="Individual coaching"></a>
       <span class="plan-badge">Most popular</span>
       <div class="plan-body">
         <span class="eyebrow">Solo journey</span>
-        <h3>Individual Lifestyle Coaching</h3>
+        <h3><a href="individual-coaching.html">Individual Lifestyle Coaching</a></h3>
         <div class="plan-price">From ₹19,499</div>
         <div style="font-size:12.5px; color:var(--taupe);">Tap a plan to sign up</div>
         <div class="tier-list">
@@ -611,10 +593,10 @@
       </div>
     </div>
     <div class="plan-card">
-      <div class="plan-photo"><img src=" images/wellness-buddy.jpg" alt="Buddy coaching"></div>
+      <a href="buddy-program.html" class="plan-photo" style="display:block;"><img src="images/wellness-buddy.jpg" alt="Buddy coaching"></a>
       <div class="plan-body">
         <span class="eyebrow">Better together</span>
-        <h3>Buddy Lifestyle Coaching</h3>
+        <h3><a href="buddy-program.html">Buddy Lifestyle Coaching</a></h3>
         <div class="plan-price">From ₹24,499 <span>/ for two</span></div>
         <div style="font-size:12.5px; color:var(--taupe);">Pay less per person · tap a plan to sign up</div>
         <div class="tier-list">
@@ -636,11 +618,11 @@
       </div>
     </div>
     <div class="plan-card">
-  <div class="plan-photo"><img src="images/wellness-rewire.jpg" alt="Rewire Challenge"></div>
+  <a href="rewire-challenge.html" class="plan-photo" style="display:block;"><img src="images/wellness-rewire.jpg" alt="Rewire Challenge"></a>
   <span class="plan-badge" style="background:var(--teal);">60-Day Challenge</span>
   <div class="plan-body">
     <span class="eyebrow">Rewire 3.0 in progress</span>
-    <h3>The Rewire Challenge</h3>
+    <h3><a href="rewire-challenge.html">The Rewire Challenge</a></h3>
     <div class="plan-price">DM for details</div>
     <div style="font-size:12.5px; color:var(--taupe);">Sleep · Mindfulness · Nutrition · Movement</div>
     <ul class="plan-list">
@@ -653,23 +635,24 @@
   </div>
 </div>
     <div class="plan-card">
-      <div class="plan-photo"><img src="images/wellness-pcos.jpg" alt="PCOS and fertility coaching"></div>
+      <a href="pcos-coaching.html" class="plan-photo" style="display:block;"><img src="images/wellness-pcos.jpg" alt="PCOS and fertility coaching"></a>
       <span class="plan-badge" style="background:var(--coral);">Hormone focused</span>
       <div class="plan-body">
         <span class="eyebrow">Specialist coaching</span>
         <h3>PCOS &amp; Fertility</h3>
-        <div class="plan-price">Book <span>/ your consultation</span></div>
+        <div class="plan-price"><a href="https://wa.me/919036147675?text=Hi!%20I%27d%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener">₹500</a> <span>/ consultation</span></div>
         <div style="font-size:12.5px; color:var(--taupe);">PCOS · PCOD · Thyroid · Trying to conceive</div>
         <ul class="plan-list">
           <li>Hormone and gut health focus</li>
           <li>Symptom-aware planning</li>
           <li>Support for couples trying to conceive</li>
         </ul>
+        <div class="plan-links"><a href="pcos-coaching.html">PCOS details →</a><a href="fertility.html">Fertility details →</a></div>
         <a href="https://wa.me/919036147675?text=Hi!%20I%27d%20like%20to%20book%20a%20consultation%20for%20PCOS%20or%20fertility%20coaching." class="plan-cta" target="_blank" rel="noopener">Book Your Consultation</a>
       </div>
     </div>
   </div>
-  <p class="pay-note">Prices shown are for online payment through Razorpay, which adds a processing fee. Prefer to pay directly by UPI? Message us and we'll share the UPI price. Your ₹500 consultation is redeemed against any program when you sign up.</p>
+  <p class="pay-note">Prices shown are for online payment through Razorpay, which adds a processing fee. Prefer to pay directly by UPI? Message us and we'll share the UPI price. <a href="https://wa.me/919036147675?text=Hi!%20I%27d%20like%20to%20book%20a%20consultation." target="_blank" rel="noopener" style="color:var(--maroon); font-weight:600; text-decoration:underline;">Your ₹500 consultation</a> is redeemed against any program when you sign up.</p>
 </section>
 
  <section class="reveal">
