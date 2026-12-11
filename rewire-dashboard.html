@@ -37,7 +37,11 @@ select{flex:1}textarea{width:100%;margin-top:8px;min-height:56px}
 .link{font-size:12px;color:var(--grey);word-break:break-all;margin-top:6px}
 .login{max-width:360px;margin:80px auto;text-align:center;padding:20px}.login input{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;font:15px Poppins;margin:16px 0}
 .login button{width:100%;padding:13px;border:0;border-radius:12px;background:var(--green);color:#fff;font:600 15px Poppins}.err{color:var(--red);font-size:13px;margin-top:10px}
-</style></head><body>
+</style><script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head><body>
 <div id="loginBox" class="login"><h2>REWIRE Calls</h2><p style="color:var(--grey);font-size:14px">Same password as your admin page</p>
 <input id="pw" type="password" placeholder="Password"><button onclick="login()">Log in</button><div class="err" id="err"></div></div>
 <div id="app" style="display:none"><div class="top"><b>REWIRE Calls</b><button onclick="load()">Refresh</button></div><main>
