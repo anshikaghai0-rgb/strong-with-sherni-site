@@ -30,6 +30,31 @@
   ],
   "redirects": [
     {
+      "source": "/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-8",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/services-offered-by-vanshika",
+      "destination": "/#services",
+      "permanent": true
+    },
+    {
+      "source": "/service-page/:path*",
+      "destination": "/individual-coaching.html",
+      "permanent": true
+    },
+    {
+      "source": "/post/natural-ways-to-manage-pcos-symptoms-without-medication",
+      "destination": "/blog-pcos-periods.html",
+      "permanent": true
+    },
+    {
       "source": "/book-online",
       "destination": "/#services",
       "permanent": true
