@@ -116,7 +116,7 @@ function render(){
   const renewMsg = `Hi Vanshika! 👋 This is ${first}. My plan ends on ${fmt(x.end)}. I'd love to chat about my next goal!`;
   $("app").innerHTML = `
     ${DEMO?'<div class="demo">Demo with a sample client. Nothing is saved.</div>':''}
-    <div class="brand"><img src="/logo.png" alt="" onerror="this.style.display='none'"><span>STRONG WITH SHERNI</span></div>
+    <div class="brand"><img src="/logo-160.png" alt="" onerror="this.style.display='none'"><span>STRONG WITH SHERNI</span></div>
     <h1 class="hello">Hi ${esc(first)} 👋</h1>
     <p class="sub">Here's everything about your plan, in one place.</p>
     <div class="card note"><small>${c.coach_note?'A NOTE FROM COACH SHERNI':`WEEK ${Math.ceil(x.daysIn/7)} · YOUR REMINDER`}</small><p>“${esc(c.coach_note||LINES[(Math.ceil(x.daysIn/7)-1)%LINES.length])}”</p></div>
